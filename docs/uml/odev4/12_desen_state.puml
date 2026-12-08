@@ -1,0 +1,80 @@
+@startuml
+!include ortak_stil.iuml
+skinparam nodesep 25
+class Dorse <<Context>> #DCE9F5 {
+  - durum : DorseDurumu
+  + iseBaslandi(yapan : Calisan) : void
+  + isBitti() : void
+  + hataBildirildi(tur, aciklama, bildiren) : void
+  + tamirBitti() : void
+  + kontrolTamamlandi(sonuc, aciklama, k) : void
+  + teslimEdildi() : void
+}
+abstract class DorseDurumu <<State>> #DCE9F5 {
+  + {abstract} ad() : String
+  + istasyonAdi() : String
+  + sonDurumMu() : boolean
+  + iseBaslandi(d, yapan) : DorseDurumu
+  + isBitti(d) : DorseDurumu
+  + hataBildirildi(d, tur, aciklama, bildiren) : DorseDurumu
+  + tamirBitti(d) : DorseDurumu
+  + kontrolTamamlandi(d, sonuc, aciklama, k) : DorseDurumu
+  + teslimEdildi(d) : DorseDurumu
+  # izinYok(d, olay) : GecersizIslemHatasi
+}
+abstract class IstasyonDurumu #DCE9F5 {
+  + {abstract} istasyonAdi() : String
+  + iseBaslandi(d, yapan) : DorseDurumu
+}
+class SiparisAlindiDurumu <<ConcreteState>> {
+  + iseBaslandi(d, yapan)
+}
+class TeslimeHazirDurumu <<ConcreteState>> {
+  + teslimEdildi(d)
+}
+class TeslimEdildiDurumu <<ConcreteState>> {
+  + sonDurumMu()
+}
+class PresLazerdeDurumu <<ConcreteState>> {
+  + isBitti(d)
+}
+class KaynaktaDurumu <<ConcreteState>> {
+  + isBitti(d)
+}
+class KumlamadaDurumu <<ConcreteState>> {
+  + isBitti(d)
+}
+class BoyadaDurumu <<ConcreteState>> {
+  + isBitti(d)
+  + hataBildirildi(d, ...)
+}
+class MontajdaDurumu <<ConcreteState>> {
+  + isBitti(d)
+}
+class SonKontroldeDurumu <<ConcreteState>> {
+  + kontrolTamamlandi(d, ...)
+}
+class KaynakTamirindeDurumu <<ConcreteState>> {
+  + tamirBitti(d)
+}
+Dorse o--> "1" DorseDurumu : durum
+DorseDurumu <|-- SiparisAlindiDurumu
+DorseDurumu <|-- TeslimeHazirDurumu
+DorseDurumu <|-- TeslimEdildiDurumu
+DorseDurumu <|-- IstasyonDurumu
+IstasyonDurumu <|-- PresLazerdeDurumu
+IstasyonDurumu <|-- KaynaktaDurumu
+IstasyonDurumu <|-- KumlamadaDurumu
+IstasyonDurumu <|-- BoyadaDurumu
+IstasyonDurumu <|-- MontajdaDurumu
+IstasyonDurumu <|-- SonKontroldeDurumu
+IstasyonDurumu <|-- KaynakTamirindeDurumu
+note right of DorseDurumu
+  Varsayılan: her olay izinYok() fırlatır.
+  Alt sınıf yalnızca State Machine'de
+  kendisinden çıkan geçişleri ezer.
+  Somut durumlar ayrıca ad() ve istasyonAdi()
+  metotlarını gerçekler; şekilde yalnızca
+  geçiş metotları gösterilmiştir.
+end note
+@enduml

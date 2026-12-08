@@ -1,0 +1,57 @@
+@startuml
+' Odev 3 - Bridge - Desen kullanildiktan SONRA
+!include ortak_stil.iuml
+
+class Patron #F3F5F7 {
+  + raporYazdir(r : Rapor) : void
+}
+
+abstract class Rapor #DCE9F5 {
+  # dorse : Dorse
+  # cikti : RaporCiktisi
+  + {abstract} olustur() : String
+}
+class SureRaporu #DCE9F5 {
+  + olustur() : String
+}
+class GecikmeRaporu #DCE9F5 {
+  + olustur() : String
+}
+
+interface RaporCiktisi <<interface>> #DFF0E3 {
+  + baslik(metin : String) : String
+  + satir(hucreler : String[]) : String
+}
+class PdfCikti #DFF0E3 {
+  + baslik(metin : String) : String
+  + satir(hucreler : String[]) : String
+}
+class ExcelCikti #DFF0E3 {
+  + baslik(metin : String) : String
+  + satir(hucreler : String[]) : String
+}
+
+class Dorse #F3F5F7 {
+  - siparisNo : String
+  + toplamSure() : int
+}
+class IsKaydi #F3F5F7 {
+  - sureGun : int
+  + sure() : int
+  + gecikme() : int
+}
+class Istasyon #F3F5F7 {
+  - ad : String
+  - hedefSureGun : int
+}
+
+Patron ..> Rapor : <<use>>
+Rapor <|-- SureRaporu
+Rapor <|-- GecikmeRaporu
+Rapor o-right-> "1" RaporCiktisi : köprü
+RaporCiktisi <|.. PdfCikti
+RaporCiktisi <|.. ExcelCikti
+Rapor --> "1" Dorse
+Dorse "1" *-- "0..*" IsKaydi
+IsKaydi --> "1" Istasyon
+@enduml

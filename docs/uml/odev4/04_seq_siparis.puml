@@ -1,0 +1,48 @@
+@startuml
+!include seq_stil.iuml
+actor Patron
+participant ":KonsolArayuzu" as UI
+participant ":SiparisSablonu" as SB #FCE9D9
+participant "b:DorseBuilder" as B #FCE9D9
+participant ":SiparisServisi" as SS
+participant ":BellekVeriDeposu" as DP
+participant "d:Dorse" as D #DCE9F5
+participant ":BildirimServisi" as BS #EDE7F6
+
+Patron -> UI : Sipariş aç (müşteri, şablon, opsiyon)
+activate UI
+UI -> B ** : new DorseBuilder()
+UI -> SB : standartDamperli(b, m)
+activate SB
+SB -> B : musteri(m).tip(DAMPERLI).dingilSayisi(3)\n.kasaBoyu(9.5).opsiyon(..).renk("Kırmızı")
+SB --> UI : b
+deactivate SB
+UI -> B : opsiyon(STEPNE)
+UI -> SS : siparisAc(p, b)
+activate SS
+SS -> DP : sonrakiSiparisNo()
+SS -> DP : sonrakiTakipKodu()
+SS -> B : kimlik(no, kod, tarih)
+SS -> B : build()
+activate B
+B -> B : dogrula()
+alt hatalar boş
+  B -> D ** : Dorse(b)
+  B --> SS : d
+  deactivate B
+  SS -> D : baglan(atolye, bildirimServisi)
+  SS -> DP : dorseEkle(d)
+  SS -> D : musteriyeBildir("Takip kodunuz: ...")
+  activate D
+  D -> BS : gonder(musteri, mesaj)
+  deactivate D
+  SS --> UI : d
+  UI --> Patron : Sipariş açıldı: D-2026-014
+else kural ihlali var
+  B --> SS : GecersizIslemHatasi
+  SS --> UI : GecersizIslemHatasi
+  UI --> Patron : ! Sipariş oluşturulamadı: ...
+end
+deactivate SS
+deactivate UI
+@enduml

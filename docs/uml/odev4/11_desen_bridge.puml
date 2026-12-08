@@ -1,0 +1,44 @@
+@startuml
+!include ortak_stil.iuml
+class RaporServisi <<Client>> {
+  + raporAl(p : Patron, r : Rapor) : String
+  + dosyayaKaydet(p : Patron, r : Rapor, klasor : Path) : Path
+}
+abstract class Rapor <<Abstraction>> #DCE9F5 {
+  # dorse : Dorse
+  # cikti : RaporCiktisi
+  + {abstract} olustur() : String
+  + dosyaAdi() : String
+}
+class SureRaporu <<RefinedAbstraction>> #DCE9F5 {
+  + olustur() : String
+}
+class GecikmeRaporu <<RefinedAbstraction>> #DCE9F5 {
+  + olustur() : String
+}
+interface RaporCiktisi <<Implementor>> #DFF0E3 {
+  + baslik(metin : String) : String
+  + satir(hucreler : String...) : String
+  + uzanti() : String
+}
+class EkranCikti <<ConcreteImplementor>> #DFF0E3 {
+  + baslik(metin : String) : String
+  + satir(hucreler : String...) : String
+  + uzanti() : String
+}
+class ExcelCikti <<ConcreteImplementor>> #DFF0E3 {
+  + baslik(metin : String) : String
+  + satir(hucreler : String...) : String
+  + uzanti() : String
+}
+RaporServisi ..> Rapor : <<use>>
+Rapor <|-- SureRaporu
+Rapor <|-- GecikmeRaporu
+Rapor o-right-> "1" RaporCiktisi : cikti\n(köprü)
+RaporCiktisi <|.. EkranCikti
+RaporCiktisi <|.. ExcelCikti
+note bottom of GecikmeRaporu
+  2 rapor × 2 çıktı = 4 birleşim,
+  ama yalnızca 2 + 2 sınıf.
+end note
+@enduml

@@ -1,0 +1,60 @@
+@startuml
+' Odev 3 - Bridge - Desen kullanilmadan ONCE
+!include ortak_stil.iuml
+
+class Patron #F3F5F7 {
+  + raporYazdir(r : Rapor) : void
+}
+
+abstract class Rapor {
+  # dorse : Dorse
+  + {abstract} olustur() : String
+}
+
+class SureRaporuPdf #FBE3DE {
+  + olustur() : String
+  - pdfSatir(hucreler : String[]) : String
+}
+class GecikmeRaporuPdf #FBE3DE {
+  + olustur() : String
+  - pdfSatir(hucreler : String[]) : String
+}
+class SureRaporuExcel #FBE3DE {
+  + olustur() : String
+  - excelSatir(hucreler : String[]) : String
+}
+class GecikmeRaporuExcel #FBE3DE {
+  + olustur() : String
+  - excelSatir(hucreler : String[]) : String
+}
+
+class Dorse #F3F5F7 {
+  - siparisNo : String
+  + toplamSure() : int
+}
+class IsKaydi #F3F5F7 {
+  - sureGun : int
+  + sure() : int
+  + gecikme() : int
+}
+class Istasyon #F3F5F7 {
+  - ad : String
+  - hedefSureGun : int
+}
+
+Patron ..> Rapor : <<use>>
+Rapor <|-- SureRaporuPdf
+Rapor <|-- GecikmeRaporuPdf
+Rapor <|-- SureRaporuExcel
+Rapor <|-- GecikmeRaporuExcel
+Rapor --> "1" Dorse
+Dorse "1" *-- "0..*" IsKaydi
+IsKaydi --> "1" Istasyon
+
+note "Aynı PDF biçimlendirme kodu\n(pdfSatir) iki sınıfta tekrar eder" as N1
+note "Aynı Excel biçimlendirme kodu\n(excelSatir) iki sınıfta tekrar eder" as N2
+SureRaporuPdf .. N1
+GecikmeRaporuPdf .. N1
+SureRaporuExcel .. N2
+GecikmeRaporuExcel .. N2
+@enduml

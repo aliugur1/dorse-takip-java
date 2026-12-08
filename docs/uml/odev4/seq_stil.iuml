@@ -1,0 +1,23 @@
+skinparam dpi 180
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #33404D
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam sequence {
+  ParticipantBackgroundColor #F3F5F7
+  ParticipantBorderColor #17212B
+  ActorBackgroundColor #DCE9F5
+  ActorBorderColor #17212B
+  LifeLineBorderColor #8A96A3
+  LifeLineBackgroundColor #FFFFFF
+  GroupBorderColor #33404D
+  GroupBackgroundColor #FFFFFF
+}
+skinparam note {
+  BackgroundColor #FFF4E5
+  BorderColor #B8470A
+}
+hide footbox
+autonumber "<b>0."

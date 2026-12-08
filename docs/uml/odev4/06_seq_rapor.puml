@@ -1,0 +1,42 @@
+@startuml
+!include seq_stil.iuml
+actor Patron
+participant ":KonsolArayuzu" as UI
+participant "c:ExcelCikti" as C #DFF0E3
+participant "r:GecikmeRaporu" as R #DFF0E3
+participant ":RaporServisi" as RS
+participant "d:Dorse" as D #DCE9F5
+
+Patron -> UI : Gecikme raporu (D-2026-014, Excel)
+activate UI
+UI -> C ** : new ExcelCikti()
+UI -> R ** : new GecikmeRaporu(d, c)
+UI -> RS : dosyayaKaydet(p, r, klasor)
+activate RS
+RS -> R : dosyaAdi()
+activate R
+R -> C : uzanti()
+R --> RS : "GecikmeRaporu_D-2026-014.csv"
+deactivate R
+RS -> R : olustur()
+activate R
+R -> D : getIsKayitlari()
+R -> C : baslik("GECİKME RAPORU ...")
+R -> C : satir("İstasyon", "Hedef", "Gerçek", "Gecikme")
+loop geciken her istasyon
+  R -> C : satir(ad, hedef, gercek, "+fark")
+end
+R -> C : satir("TOPLAM", ...)
+R --> RS : metin
+deactivate R
+RS -> RS : Files.writeString(dosya, metin)
+RS --> UI : dosya
+deactivate RS
+UI --> Patron : Dosya yazıldı
+deactivate UI
+note over C, R
+  GecikmeRaporu biçimi bilmez; yalnızca köprü (cikti)
+  üzerinden baslik() ve satir() çağırır. EkranCikti verilirse
+  aynı rapor konsola hizalı tablo olarak çıkar.
+end note
+@enduml

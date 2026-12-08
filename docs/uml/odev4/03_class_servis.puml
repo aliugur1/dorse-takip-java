@@ -1,0 +1,103 @@
+@startuml
+!include ortak_stil.iuml
+skinparam linetype polyline
+skinparam nodesep 22
+
+class Uygulama {
+  + {static} main(args : String[]) : void
+}
+class KonsolArayuzu {
+  + baslat() : void
+}
+class DemoSenaryosu {
+  + calistir() : void
+}
+
+
+class AnaPencere #F7F9FB
+
+class KimlikServisi {
+  + calisanGirisi(sicilNo : String, sifre : String) : Calisan
+}
+class SiparisServisi {
+  + siparisAc(p : Patron, b : DorseBuilder) : Dorse
+  + teslimEt(p : Patron, siparisNo : String) : Dorse
+  + musteriler() : List<Musteri>
+}
+class UretimServisi {
+  + iseBasla(c : Calisan, siparisNo : String) : Dorse
+  + isiBitir(c : Calisan, siparisNo : String) : Dorse
+  + hataBildir(c : Calisan, siparisNo : String, aciklama : String) : Dorse
+  + tamiriBitir(c : Calisan, siparisNo : String) : Dorse
+  + kontrolSonucuGir(c : Calisan, siparisNo : String, sonuc : HataTuru, aciklama : String) : Dorse
+  - yetkiliDorse(c : Calisan, siparisNo : String) : Dorse
+}
+class TakipServisi {
+  + durumSorgula(takipKodu : String) : String
+  + tumDorseler() : List<Dorse>
+  + dorse(siparisNo : String) : Dorse
+  + isListesi(c : Calisan) : List<Dorse>
+}
+class RaporServisi {
+  + raporAl(p : Patron, r : Rapor) : String
+  + dosyayaKaydet(p : Patron, r : Rapor, klasor : Path) : Path
+}
+
+class BellekVeriDeposu {
+  - dorseler : Map<String, Dorse>
+  - calisanlar : List<Calisan>
+  - musteriler : List<Musteri>
+  + sonrakiSiparisNo() : String
+  + sonrakiTakipKodu() : String
+  + dorseEkle(d : Dorse) : void
+  + dorseBul(siparisNo : String) : Dorse
+  + takipKoduIleBul(takipKodu : String) : Dorse
+  + tumDorseler() : List<Dorse>
+  + calisanBul(sicilNo : String) : Calisan
+}
+class OrnekVeri {
+  + {static} atolye() : Atolye
+  + {static} yukle(depo : BellekVeriDeposu) : void
+}
+
+interface BildirimServisi <<interface>> #EDE7F6 {
+  + gonder(alici : Musteri, mesaj : String) : void
+}
+class SmsBildirim #EDE7F6
+class EpostaBildirim #EDE7F6
+
+abstract class Rapor #DFF0E3 {
+  + {abstract} olustur() : String
+}
+class Atolye
+class Dorse #DCE9F5
+
+Uygulama ..> KonsolArayuzu : <<create>>
+Uygulama ..> AnaPencere : <<create>>
+Uygulama ..> DemoSenaryosu : <<create>>
+note right of DemoSenaryosu
+  KonsolArayuzu ile aynı beş servise
+  bağlıdır (kurucu parametreleri);
+  okunurluk için oklar tekrar çizilmedi.
+end note
+Uygulama ..> OrnekVeri : <<use>>
+KonsolArayuzu "1" --> "1" KimlikServisi
+KonsolArayuzu "1" --> "1" SiparisServisi
+KonsolArayuzu "1" --> "1" UretimServisi
+KonsolArayuzu "1" --> "1" TakipServisi
+KonsolArayuzu "1" --> "1" RaporServisi
+
+KimlikServisi "1" --> "1" BellekVeriDeposu
+SiparisServisi "1" --> "1" BellekVeriDeposu
+UretimServisi "1" --> "1" BellekVeriDeposu
+TakipServisi "1" --> "1" BellekVeriDeposu
+SiparisServisi "1" --> "1" Atolye
+UretimServisi "1" --> "1" Atolye
+TakipServisi "1" --> "1" Atolye
+SiparisServisi "1" --> "1" BildirimServisi
+RaporServisi ..> Rapor : <<use>>
+BildirimServisi <|.. SmsBildirim
+BildirimServisi <|.. EpostaBildirim
+BellekVeriDeposu "1" o-- "0..*" Dorse
+OrnekVeri ..> BellekVeriDeposu : <<use>>
+@enduml

@@ -1,0 +1,20 @@
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #17212B
+  ArrowColor #33404D
+  FontStyle bold
+}
+skinparam note {
+  BackgroundColor #FFF4E5
+  BorderColor #B8470A
+}
+hide circle
+hide empty members

@@ -1,0 +1,50 @@
+@startuml
+skinparam dpi 180
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #33404D
+skinparam activity {
+  BackgroundColor #DCE9F5
+  BorderColor #17212B
+  DiamondBackgroundColor #FFFFFF
+  DiamondBorderColor #17212B
+}
+skinparam swimlane {
+  BorderColor #17212B
+  TitleFontStyle bold
+}
+|Patron|
+start
+:Çalışan girişi yap;
+|Sistem|
+:Kimliği doğrula\n(KimlikServisi.calisanGirisi);
+|Patron|
+:Müşteriyi seç;
+:Standart şablonu veya\nözel değerleri seç;
+|Sistem|
+if (Standart şablon mu?) then ([evet])
+  :Şablonla kur\n(SiparisSablonu.standartDamperli /\nstandartLowbed / standartTenteli);
+else ([hayır])
+  :Girilen değerlerle kur\n(tip, dingilSayisi, kasaBoyu, renk);
+endif
+|Patron|
+:Opsiyonları seç;
+|Sistem|
+:Sipariş no, takip kodu ve tarihi ata\n(DorseBuilder.kimlik);
+:Kuralları denetle\n(DorseBuilder.dogrula);
+if (Kural ihlali var mı?) then ([evet])
+  #FDE2E1:Hataları listele;
+  |Patron|
+  :Hata mesajını gör;
+  stop
+else ([hayır])
+  |Sistem|
+  :Dorse nesnesini oluştur\n(build, durum = Sipariş Alındı);
+  :Depoya kaydet;
+  :Müşteriye takip kodunu gönder\n(BildirimServisi.gonder);
+  |Patron|
+  :Sipariş özetini gör;
+  stop
+endif
+@enduml

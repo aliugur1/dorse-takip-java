@@ -1,0 +1,66 @@
+@startuml
+!include ortak_stil.iuml
+skinparam linetype polyline
+
+package "dorse.gui" #F7F9FB {
+  class AnaPencere {
+    + {static} ac(kimlik, siparis, uretim, takip, rapor, klasor) : void
+    ~ girisYapildi(c : Calisan) : void
+    ~ cikisYap() : void
+    ~ calistir(is : Runnable) : void
+    ~ yenile() : void
+  }
+  interface Yenilenebilir <<interface>> {
+    + yenile() : void
+  }
+  class GirisPaneli {
+    + yenile() : void
+    ~ temizle() : void
+  }
+  class PatronPaneli {
+    - siparisAc() : void
+    - raporOlustur() : void
+    + yenile() : void
+  }
+  class AtolyePaneli {
+    - secili() : String
+    + yenile() : void
+  }
+  class BildirimGunlugu {
+    ~ akis(asil : PrintStream) : PrintStream
+  }
+  class DorseTabloModeli {
+    ~ setDorseler(yeni : List<Dorse>) : void
+    ~ dorse(satir : int) : Dorse
+  }
+}
+
+class KimlikServisi
+class SiparisServisi
+class UretimServisi
+class TakipServisi
+class RaporServisi
+class Uygulama
+Uygulama ..> AnaPencere : <<create>>
+AnaPencere "1" --> "1" SiparisServisi
+AnaPencere "1" --> "1" UretimServisi
+AnaPencere "1" --> "1" TakipServisi
+AnaPencere "1" --> "1" RaporServisi
+AnaPencere "1" *-- "1" GirisPaneli
+AnaPencere "1" *-- "1" BildirimGunlugu
+AnaPencere "1" --> "0..1" Yenilenebilir : etkinPanel
+Yenilenebilir <|.. GirisPaneli
+Yenilenebilir <|.. PatronPaneli
+Yenilenebilir <|.. AtolyePaneli
+AnaPencere ..> PatronPaneli : <<create>>
+AnaPencere ..> AtolyePaneli : <<create>>
+PatronPaneli "1" *-- "1" DorseTabloModeli
+AtolyePaneli "1" *-- "1" DorseTabloModeli
+GirisPaneli ..> KimlikServisi : <<use>>
+GirisPaneli ..> TakipServisi : <<use>>
+PatronPaneli ..> TakipServisi : <<use>>
+PatronPaneli ..> SiparisServisi : <<use>>
+PatronPaneli ..> RaporServisi : <<use>>
+AtolyePaneli ..> UretimServisi : <<use>>
+AtolyePaneli ..> TakipServisi : <<use>>
+@enduml

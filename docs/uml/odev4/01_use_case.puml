@@ -1,0 +1,63 @@
+@startuml
+!include ortak_stil.iuml
+left to right direction
+skinparam usecase {
+  BackgroundColor #DCE9F5
+  BorderColor #17212B
+}
+skinparam actor {
+  BackgroundColor #DCE9F5
+  BorderColor #17212B
+}
+skinparam packageStyle rectangle
+
+actor "Atölye Çalışanı" as Calisan
+actor Usta
+actor "Kalite Kontrolcü" as KK
+actor Patron
+actor "Müşteri" as Musteri
+actor "Bildirim Servisi" as BS
+
+Usta -up-|> Calisan
+KK -up-|> Calisan
+
+rectangle "Dorse Üretim Takip Sistemi" {
+  usecase "İş listesini görüntüle" as UC_LIS
+  usecase "İşe başla" as UC_BAS
+  usecase "İşi bitir" as UC_BIT
+  usecase "Kaynak hatası bildir" as UC_HAT
+  usecase "Son kontrol yap" as UC_KON
+  usecase "Dorseyi tamire gönder" as UC_TAM
+  usecase "Sipariş aç" as UC_SIP
+  usecase "Standart şablon seç" as UC_SAB
+  usecase "Rapor al\n(süre / gecikme)" as UC_RAP
+  usecase "Dorseyi teslim et" as UC_TES
+  usecase "Dorse durumunu\ngörüntüle" as UC_DUR
+  usecase "Kimlik doğrula" as UC_KIM
+  usecase "Bildirim gönder" as UC_BIL
+}
+
+Patron -- UC_SIP
+Patron -- UC_RAP
+Patron -- UC_TES
+Patron -- UC_DUR
+Musteri -- UC_DUR
+Calisan -- UC_LIS
+Usta -- UC_BAS
+Usta -- UC_BIT
+Usta -- UC_HAT
+KK -- UC_KON
+
+UC_SAB .> UC_SIP : <<extend>>\n{şablon seçildi}
+UC_SIP ..> UC_KIM : <<include>>
+UC_SIP ..> UC_BIL : <<include>>
+UC_RAP ..> UC_KIM : <<include>>
+UC_TES ..> UC_KIM : <<include>>
+UC_BIT ..> UC_KIM : <<include>>
+UC_BIT ..> UC_BIL : <<include>>
+UC_KON ..> UC_KIM : <<include>>
+UC_KON ..> UC_BIL : <<include>>
+UC_TAM .[#B42318].> UC_KON : <<extend>>\n{hata bulundu}
+
+UC_BIL -- BS
+@enduml

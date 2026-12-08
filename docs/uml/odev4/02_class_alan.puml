@@ -1,0 +1,168 @@
+@startuml
+!include ortak_stil.iuml
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 55
+
+class Musteri {
+  - ad : String
+  - telefon : String
+  - eposta : String
+}
+
+class Dorse #DCE9F5 {
+  + {static} TARIH_BICIMI : DateTimeFormatter
+  - siparisNo : String
+  - takipKodu : String
+  - dingilSayisi : int
+  - kasaBoyuM : double
+  - renk : String
+  - siparisTarihi : LocalDate
+  - teslimTarihi : LocalDate
+  - montajIsiVar : boolean
+  ~ Dorse(b : DorseBuilder)
+  + baglan(a : Atolye, b : BildirimServisi) : void
+  .. olaylar (State Machine) ..
+  + iseBaslandi(yapan : Calisan) : void
+  + isBitti() : void
+  + hataBildirildi(tur : HataTuru, aciklama : String, bildiren : Calisan) : void
+  + tamirBitti() : void
+  + kontrolTamamlandi(sonuc : HataTuru, aciklama : String, k : Calisan) : void
+  + teslimEdildi() : void
+  .. geçiş eylemleri ..
+  + isKaydiAc(istasyonAdi : String, yapan : Calisan) : void
+  + sureyiKaydet() : IsKaydi
+  + hatayiKaydet(tur : HataTuru, aciklama : String, b : Calisan) : HataKaydi
+  + musteriyeBildir(mesaj : String) : void
+  + atolyeyeBildir(alici : String, mesaj : String) : void
+  + teslimTarihiniKaydet() : void
+  .. sorgular ..
+  + acikIsVarMi() : boolean
+  + toplamSure() : int
+  + ozet() : String
+}
+
+abstract class DorseDurumu #DCE9F5 {
+  + {abstract} ad() : String
+  + istasyonAdi() : String
+  .. 6 olay metodu, ayrıntı Şekil 15 ..
+}
+
+class DorseBuilder #FCE9D9 {
+  - musteri : Musteri
+  - tip : DorseTipi
+  - dingilSayisi : int
+  - kasaBoyuM : double
+  - opsiyonlar : Set<Opsiyon>
+  - renk : String
+  + musteri(m : Musteri) : DorseBuilder
+  + tip(t : DorseTipi) : DorseBuilder
+  + dingilSayisi(n : int) : DorseBuilder
+  + kasaBoyu(metre : double) : DorseBuilder
+  + opsiyon(o : Opsiyon) : DorseBuilder
+  + renk(r : String) : DorseBuilder
+  + kimlik(no : String, kod : String, tarih : LocalDate) : DorseBuilder
+  + dogrula() : List<String>
+  + build() : Dorse
+}
+
+class SiparisSablonu #FCE9D9 {
+  + standartDamperli(b : DorseBuilder, m : Musteri) : DorseBuilder
+  + standartLowbed(b : DorseBuilder, m : Musteri) : DorseBuilder
+  + standartTenteli(b : DorseBuilder, m : Musteri) : DorseBuilder
+}
+
+enum DorseTipi <<enumeration>> {
+  DAMPERLI
+  LOWBED
+  TENTELI
+}
+
+enum Opsiyon <<enumeration>> {
+  HIDROLIK_SILINDIR
+  HARDOX_KASA
+  ARAC_RAMPASI
+  GENISLETILEBILIR_TABLA
+  YAN_BRANDA
+  STEPNE
+  TAKIM_DOLABI
+  + uygunMu(tip : DorseTipi) : boolean
+}
+
+class IsKaydi {
+  - baslangic : LocalDate
+  - bitis : LocalDate
+  + bitir(tarih : LocalDate) : void
+  + acikMi() : boolean
+  + sure() : int
+}
+
+class HataKaydi {
+  - aciklama : String
+  - tarih : LocalDate
+}
+
+enum HataTuru <<enumeration>> {
+  YOK
+  KAYNAK
+  BOYA
+  MONTAJ
+}
+
+class Atolye {
+  - ad : String
+  + istasyon(istasyonAdi : String) : Istasyon
+  + duyur(alici : String, mesaj : String) : void
+}
+
+class Istasyon {
+  - ad : String
+  - hedefSureGun : int
+  - sorumlu : String
+}
+
+abstract class Calisan {
+  - ad : String
+  - sicilNo : String
+  - sifre : String
+  + sifreDogruMu(girilen : String) : boolean
+  + {abstract} yetkiliMi(i : Istasyon) : boolean
+  + {abstract} rolAdi() : String
+}
+class Usta {
+  - uzmanlik : String
+  + yetkiliMi(i : Istasyon) : boolean
+  + rolAdi() : String
+}
+class KaliteKontrolcu {
+  + yetkiliMi(i : Istasyon) : boolean
+  + rolAdi() : String
+}
+class Patron {
+  + yetkiliMi(i : Istasyon) : boolean
+  + rolAdi() : String
+}
+
+interface BildirimServisi <<interface>> #EDE7F6 {
+  + gonder(alici : Musteri, mesaj : String) : void
+}
+
+Musteri "1" -- "0..*" Dorse : sipariş eder >
+Dorse "1" *-- "0..*" IsKaydi
+Dorse "1" *-- "0..*" HataKaydi
+Dorse "1" --> "1" DorseDurumu : durum
+Dorse "*" --> "1" DorseTipi : tip
+Dorse "*" --> "0..*" Opsiyon : opsiyonlar
+Dorse "*" --> "0..1" Atolye : atolye
+Dorse "*" --> "0..1" BildirimServisi : bildirimServisi
+DorseBuilder ..> Dorse : <<create>>
+SiparisSablonu ..> DorseBuilder : <<use>>
+IsKaydi "*" --> "1" Istasyon
+IsKaydi "*" --> "1" Calisan : yapan
+HataKaydi "*" --> "1" Calisan : bildiren
+HataKaydi "*" --> "1" HataTuru : tur
+Atolye "1" o-- "1..*" Istasyon
+Calisan <|-- Usta
+Calisan <|-- KaliteKontrolcu
+Calisan <|-- Patron
+@enduml

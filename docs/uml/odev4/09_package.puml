@@ -1,0 +1,69 @@
+@startuml
+skinparam dpi 180
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam ArrowColor #33404D
+skinparam packageStyle folder
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #8A96A3
+}
+skinparam package {
+  BorderColor #17212B
+  BackgroundColor #F3F5F7
+}
+package "dorse" as P0 {
+  package "dorse.ui" as UI #F3F5F7 {
+    rectangle "KonsolArayuzu\nDemoSenaryosu" as ui_r
+  }
+  package "dorse.gui" as GU #F3F5F7 {
+    rectangle "AnaPencere · GirisPaneli · PatronPaneli\nAtolyePaneli · BildirimGunlugu · DorseTabloModeli\nYenilenebilir · Tema" as gu_r
+  }
+  package "dorse.servis" as SV #F3F5F7 {
+    rectangle "KimlikServisi · SiparisServisi\nUretimServisi · TakipServisi\nRaporServisi" as sv_r
+  }
+  package "dorse.rapor\n<<Bridge>>" as RP #DFF0E3 {
+    rectangle "Rapor · SureRaporu · GecikmeRaporu\nRaporCiktisi · EkranCikti · ExcelCikti" as rp_r
+  }
+  package "dorse.veri" as VR #F3F5F7 {
+    rectangle "BellekVeriDeposu\nOrnekVeri" as vr_r
+  }
+  package "dorse.model\n<<Builder>>" as MD #FCE9D9 {
+    rectangle "Dorse · DorseBuilder · SiparisSablonu\nMusteri · Calisan · Usta · KaliteKontrolcu · Patron\nIsKaydi · HataKaydi · Istasyon · Atolye · Takvim\nDorseTipi · Opsiyon · HataTuru · GecersizIslemHatasi" as md_r
+  }
+  package "dorse.durum\n<<State>>" as DR #DCE9F5 {
+    rectangle "DorseDurumu · IstasyonDurumu\n+ 10 somut durum sınıfı" as dr_r
+  }
+  package "dorse.bildirim" as BL #EDE7F6 {
+    rectangle "BildirimServisi\nSmsBildirim · EpostaBildirim" as bl_r
+  }
+  rectangle "Uygulama" as APP
+}
+APP ..> UI
+APP ..> GU
+GU ..> SV
+GU ..> MD
+GU ..> RP
+GU ..> DR
+APP ..> SV
+APP ..> VR
+APP ..> BL
+APP ..> MD
+UI ..> SV
+UI ..> RP
+UI ..> MD
+UI ..> DR
+SV ..> VR
+SV ..> MD
+SV ..> RP
+SV ..> BL
+SV ..> DR
+RP ..> MD
+RP ..> DR
+VR ..> MD
+MD ..> DR
+DR ..> MD
+MD ..> BL
+BL ..> MD
+@enduml

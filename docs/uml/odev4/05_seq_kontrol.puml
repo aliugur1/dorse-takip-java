@@ -1,0 +1,45 @@
+@startuml
+!include seq_stil.iuml
+actor "Kalite Kontrolcü" as KK
+participant ":KonsolArayuzu" as UI
+participant ":UretimServisi" as US
+participant "k:KaliteKontrolcu" as K
+participant ":BellekVeriDeposu" as DP
+participant "d:Dorse" as D #DCE9F5
+participant "s:SonKontroldeDurumu" as S #DCE9F5
+participant ":Atolye" as A
+participant ":BildirimServisi" as BS #EDE7F6
+
+KK -> UI : Kontrol sonucu gir (D-2026-014, Boya, "çizik")
+activate UI
+UI -> US : kontrolSonucuGir(k, no, BOYA, aciklama)
+activate US
+US -> DP : dorseBul(no)
+US -> A : istasyon(d.getDurum().istasyonAdi())
+US -> K : yetkiliMi(istasyon)
+US -> D : kontrolTamamlandi(BOYA, aciklama, k)
+activate D
+D -> S : kontrolTamamlandi(d, BOYA, aciklama, k)
+activate S
+S -> D : sureyiKaydet()
+alt sonuc = BOYA
+  S -> D : hatayiKaydet(BOYA, aciklama, k)
+  S -> D : atolyeyeBildir("Boyacı", mesaj)
+  D -> A : duyur("Boyacı", mesaj)
+  S -> "b:BoyadaDurumu" ** : new
+  S --> D : b
+else sonuc = YOK
+  S -> D : musteriyeBildir("Dorseniz hazır")
+  D -> BS : gonder(musteri, mesaj)
+  S -> "t:TeslimeHazirDurumu" ** : new
+  S --> D : t
+end
+deactivate S
+D -> D : durum = dönen durum
+D --> US
+deactivate D
+US --> UI : d
+deactivate US
+UI --> KK : D-2026-014 | Boyada
+deactivate UI
+@enduml

@@ -1,0 +1,39 @@
+@startuml
+!include ortak_stil.iuml
+class SiparisServisi <<Client>> {
+  + siparisAc(p : Patron, b : DorseBuilder) : Dorse
+}
+class SiparisSablonu <<Director>> #FCE9D9 {
+  + standartDamperli(b : DorseBuilder, m : Musteri) : DorseBuilder
+  + standartLowbed(b : DorseBuilder, m : Musteri) : DorseBuilder
+  + standartTenteli(b : DorseBuilder, m : Musteri) : DorseBuilder
+}
+class DorseBuilder <<Builder>> #FCE9D9 {
+  + musteri(m : Musteri) : DorseBuilder
+  + tip(t : DorseTipi) : DorseBuilder
+  + dingilSayisi(n : int) : DorseBuilder
+  + kasaBoyu(metre : double) : DorseBuilder
+  + opsiyon(o : Opsiyon) : DorseBuilder
+  + renk(r : String) : DorseBuilder
+  + kimlik(no : String, kod : String, tarih : LocalDate) : DorseBuilder
+  + dogrula() : List<String>
+  + build() : Dorse
+}
+class Dorse <<Product>> #DCE9F5 {
+  ~ Dorse(b : DorseBuilder)
+}
+SiparisSablonu ..> DorseBuilder : adımları sırayla çağırır
+SiparisServisi ..> DorseBuilder : kimlik(), build()
+DorseBuilder ..> Dorse : <<create>>
+note right of DorseBuilder
+  Kurallar yalnızca dogrula() içinde:
+  dingil ve kasa aralığı, opsiyon-tip uyumu,
+  damperlide hidrolik silindir zorunluluğu.
+  Java'daki aralık karşılaştırması NaN değerini kabul eder.
+  build() ihlal varsa GecersizIslemHatasi atar.
+end note
+note right of Dorse
+  Kurucu paket içi (~): Dorse yalnızca
+  build() ile oluşur.
+end note
+@enduml

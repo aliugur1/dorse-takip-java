@@ -1,0 +1,55 @@
+@startuml
+skinparam dpi 170
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #33404D
+skinparam state {
+  BackgroundColor #DCE9F5
+  BorderColor #17212B
+  FontStyle bold
+}
+hide empty description
+
+state "Sipariş Alındı\n<size:10>SiparisAlindiDurumu</size>" as SA
+state "Pres-Lazerde\n<size:10>PresLazerdeDurumu</size>" as PL
+state "Kaynakta\n<size:10>KaynaktaDurumu</size>" as KA
+state "Kumlamada\n<size:10>KumlamadaDurumu</size>" as KU
+state "Boyada\n<size:10>BoyadaDurumu</size>" as BO
+state "Montajda\n<size:10>MontajdaDurumu</size>" as MO
+state "Son Kontrolde\n<size:10>SonKontroldeDurumu</size>" as SK
+state "Kaynak Tamirinde\n<size:10>KaynakTamirindeDurumu</size>" as KT
+state "Teslime Hazır\n<size:10>TeslimeHazirDurumu</size>" as TH
+state "Teslim Edildi\n<size:10>TeslimEdildiDurumu</size>" as TE
+
+PL : işeBaşlandı [açık iş kaydı yok] / başlangıç tarihini kaydet
+KA : işeBaşlandı [açık iş kaydı yok] / başlangıç tarihini kaydet
+KU : işeBaşlandı [açık iş kaydı yok] / başlangıç tarihini kaydet
+BO : işeBaşlandı [açık iş kaydı yok] / başlangıç tarihini kaydet
+MO : işeBaşlandı [açık iş kaydı yok] / başlangıç tarihini kaydet
+SK : işeBaşlandı [açık iş kaydı yok] / başlangıç tarihini kaydet
+KT : işeBaşlandı [açık iş kaydı yok] / başlangıç tarihini kaydet
+
+[*] --> SA : siparişAçıldı\n/ müşteriye takip kodu gönder
+SA --> PL : işeBaşlandı\n/ başlangıç tarihini kaydet
+PL --> KA : işBitti [açık iş]\n/ işi kapat, müşteriye bildir
+KA --> KU : işBitti [açık iş]\n/ işi kapat, müşteriye bildir
+KU --> BO : işBitti [açık iş]\n/ işi kapat, müşteriye bildir
+BO --> MO : işBitti [açık iş, montaj işi var]\n/ işi kapat, müşteriye bildir
+BO --> SK : işBitti [açık iş, montaj işi yok]\n/ işi kapat, kontrolcüye bildir
+MO --> SK : işBitti [açık iş]\n/ işi kapat, montaj işaretini kaldır, kontrolcüye bildir
+BO -[#B42318]-> KT : hataBildirildi [kaynak hatası, açık boya işi yok]\n/ hatayı kaydet, kaynakçıya bildir
+KT -[#B42318]-> BO : tamirBitti [açık iş]\n/ işi kapat, boyacıya bildir
+SK --> TH : kontrolTamamlandı [açık iş, hata yok]\n/ kontrolü kapat, müşteriye bildir
+SK -[#B42318]-> KT : kontrolTamamlandı [açık iş, kaynak hatası]\n/ kontrolü kapat, hatayı kaydet, kaynakçıya bildir
+SK -[#B42318]-> BO : kontrolTamamlandı [açık iş, boya hatası]\n/ kontrolü kapat, hatayı kaydet, boyacıya bildir
+SK -[#B42318]-> MO : kontrolTamamlandı [açık iş, montaj hatası]\n/ kontrolü kapat, hatayı kaydet, montajı işaretle, montajcıya bildir
+TH --> TE : teslimEdildi\n/ teslim tarihini kaydet, siparişi kapat
+TE --> [*]
+legend bottom
+  Üretim servisi istasyon yetkisini denetler.
+  Normal iş bitişinde işi başlatan kişi gerekir.
+  Tamir ve kontrol bitişinde aynı kişi denetlenmez.
+  Hata açıklaması boş olabilir.
+endlegend
+@enduml
